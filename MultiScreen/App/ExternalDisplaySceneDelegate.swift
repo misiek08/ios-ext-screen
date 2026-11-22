@@ -3,8 +3,18 @@ import UIKit
 
 /// Owns the window on the external display. Instead of mirroring the phone,
 /// the display shows `PresentationRootView` with the active scene.
+///
+/// Normally UIKit creates this delegate from the Info.plist scene configuration
+/// (or `AppDelegate`). With the SwiftUI app lifecycle the external display
+/// scene can still arrive without a delegate, so `adoptIfNeeded` attaches one
+/// from `UIScene.willConnectNotification`, before the system gives up on the
+/// scene and falls back to mirroring.
 final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
+
+    /// Delegates attached manually. `UIScene.delegate` is not guaranteed to
+    /// retain them, so they are kept alive here until the scene disconnects.
+    @MainActor private static var adopted: [ObjectIdentifier: ExternalDisplaySceneDelegate] = [:]
 
     func scene(
         _ scene: UIScene,
@@ -13,7 +23,19 @@ final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
     ) {
         DisplayDiagnostics.describe("ExternalDisplaySceneDelegate willConnect", scene)
         guard let windowScene = scene as? UIWindowScene else { return }
+        attach(to: windowScene)
+    }
 
+    func sceneDidDisconnect(_ scene: UIScene) {
+        DisplayDiagnostics.describe("ExternalDisplaySceneDelegate didDisconnect", scene)
+        if let windowScene = scene as? UIWindowScene {
+            ExternalDisplayMonitor.shared.disconnect(windowScene)
+        }
+        window = nil
+        Self.adopted[ObjectIdentifier(scene)] = nil
+    }
+
+    private func attach(to windowScene: UIWindowScene) {
         let root = PresentationRootView()
             .environment(SceneStore.shared)
             .environment(ExternalDisplayMonitor.shared)
@@ -29,10 +51,17 @@ final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
         ExternalDisplayMonitor.shared.connect(windowScene)
     }
 
-    func sceneDidDisconnect(_ scene: UIScene) {
-        if let windowScene = scene as? UIWindowScene {
-            ExternalDisplayMonitor.shared.disconnect(windowScene)
-        }
-        window = nil
+    /// Attaches a delegate and window to an external display scene that
+    /// UIKit connected without one.
+    @MainActor
+    static func adoptIfNeeded(_ scene: UIScene) {
+        guard scene.session.role == .windowExternalDisplayNonInteractive,
+              scene.delegate == nil,
+              let windowScene = scene as? UIWindowScene else { return }
+        DisplayDiagnostics.describe("adopting external scene", scene)
+        let delegate = ExternalDisplaySceneDelegate()
+        adopted[ObjectIdentifier(scene)] = delegate
+        scene.delegate = delegate
+        delegate.attach(to: windowScene)
     }
 }

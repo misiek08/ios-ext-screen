@@ -6,6 +6,16 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         DisplayDiagnostics.start()
+        NotificationCenter.default.addObserver(
+            forName: UIScene.willConnectNotification,
+            object: nil,
+            queue: .main
+        ) { note in
+            guard let scene = note.object as? UIScene else { return }
+            MainActor.assumeIsolated {
+                ExternalDisplaySceneDelegate.adoptIfNeeded(scene)
+            }
+        }
         return true
     }
 
