@@ -36,11 +36,14 @@ private struct ExternalAccessoryContent: View {
     @Environment(\.displayScale) private var displayScale
 
     var body: some View {
+        // Measured outside the safe area: TVs report overscan insets, but the
+        // presentation fills the whole panel.
         PresentationRootView()
             .onGeometryChange(for: CGSize.self) { proxy in
                 proxy.size
             } action: { size in
                 display.accessoryLayoutChanged(size: size, scale: displayScale)
             }
+            .ignoresSafeArea()
     }
 }
