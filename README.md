@@ -30,8 +30,10 @@ Projekt jest podpisywany automatycznie zespołem `XMZLXSN434` (Personal Team) z 
 
 | Plik | Rola |
 | --- | --- |
-| `App/AppDelegate.swift` | Kieruje sesję `windowExternalDisplayNonInteractive` do własnego delegata sceny. |
-| `App/ExternalDisplaySceneDelegate.swift` | Tworzy okno na ekranie zewnętrznym z `PresentationRootView`. |
+| `Rendering/ExternalDisplayAccessory.swift` | iOS 27+: rejestruje `PresentationRootView` jako `ExternalNonInteractiveAccessory` (`.sceneAccessory`). |
+| `App/AppDelegate.swift` | iOS 17–26: kieruje sesję `windowExternalDisplayNonInteractive` do własnego delegata sceny. |
+| `App/ExternalDisplaySceneDelegate.swift` | iOS 17–26: tworzy okno na ekranie zewnętrznym z `PresentationRootView`. |
+| `App/DisplayDiagnostics.swift` | Logi scen i ekranów (`Logger`, subsystem `eu.misiek08.MultiScreen`, kategoria `display`). |
 | `Model/DisplayScene.swift` | Model: scena, element siatki, walidacja położenia. |
 | `Model/SceneStore.swift` | Wspólny stan (`@Observable`), zapis do `Application Support/MultiScreen/scenes.json`. |
 | `Model/ExternalDisplayMonitor.swift` | Stan podłączenia ekranu, proporcje i blokada usypiania telefonu. |
@@ -40,6 +42,10 @@ Projekt jest podpisywany automatycznie zespołem `XMZLXSN434` (Personal Team) z 
 | `Editor/*` | Interfejs na telefonie: lista scen, edytor siatki, edytor elementu. |
 
 Ten sam widok `SceneRenderView` rysuje ekran zewnętrzny (tryb „live”) oraz miniatury w edytorze (lekki tryb bez odtwarzania). W edytorze można włączyć *Podgląd na żywo*.
+
+## Ekran zewnętrzny w iOS 27
+
+Od iOS 27 system nie przekazuje już każdej aplikacji sceny `windowExternalDisplayNonInteractive`. Bez zgłoszenia monitor pokazuje tylko klon telefonu. Aplikacja musi zarejestrować *scene accessory*: w SwiftUI `.sceneAccessory { ExternalNonInteractiveAccessory { … } }`, w UIKit `UIViewController.registerSceneAccessory(.externalNonInteractive(sceneConfiguration:))`. System prezentuje wtedy tę treść na podłączonym ekranie. Dostępność zgłasza `onAvailabilityChange`. Na iOS 17–26 działa dotychczasowy mechanizm ze sceną i delegatem.
 
 ## Ograniczenia iOS
 

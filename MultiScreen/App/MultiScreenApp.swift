@@ -34,6 +34,7 @@ struct MultiScreenApp: App {
             }
             .environment(store)
             .environment(display)
+            .externalDisplayAccessory(store: store, display: display)
         }
 
         // iPad only: a regular window showing the presentation, which can be

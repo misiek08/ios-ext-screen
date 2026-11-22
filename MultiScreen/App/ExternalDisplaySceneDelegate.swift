@@ -55,6 +55,9 @@ final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
     /// UIKit connected without one.
     @MainActor
     static func adoptIfNeeded(_ scene: UIScene) {
+        // iOS 27+ presents the scene accessory instead; the delegate-less
+        // scene seen there is the system mirror, which must be left alone.
+        if #available(iOS 27.0, *) { return }
         guard scene.session.role == .windowExternalDisplayNonInteractive,
               scene.delegate == nil,
               let windowScene = scene as? UIWindowScene else { return }

@@ -1,8 +1,12 @@
 import Observation
 import UIKit
 
-/// Tracks external displays connected through the
-/// `windowExternalDisplayNonInteractive` scene role.
+/// Tracks the external display, from either of the two system mechanisms:
+///
+/// - iOS 27+: a scene accessory (`ExternalNonInteractiveAccessory`). The system
+///   reports availability and the accessory content reports its size.
+/// - iOS 17–26: a `windowExternalDisplayNonInteractive` scene connected to
+///   `ExternalDisplaySceneDelegate`.
 @MainActor
 @Observable
 final class ExternalDisplayMonitor {
@@ -16,10 +20,20 @@ final class ExternalDisplayMonitor {
         var pixelSize: CGSize
     }
 
+    /// Displays connected as `windowExternalDisplayNonInteractive` scenes.
     private(set) var displays: [Display] = []
 
-    var isConnected: Bool { !displays.isEmpty }
-    var primary: Display? { displays.first }
+    /// Whether the system can currently present the scene accessory (iOS 27+).
+    private(set) var accessoryAvailable = false
+    /// Size reported by the scene accessory content, once it is laid out.
+    private(set) var accessoryDisplay: Display?
+
+    var isConnected: Bool { !displays.isEmpty || accessoryAvailable }
+
+    var primary: Display? {
+        if let first = displays.first { return first }
+        return accessoryAvailable ? accessoryDisplay : nil
+    }
 
     /// Aspect ratio used by the editor preview: the real one when a display is
     /// connected, 16:9 otherwise.
@@ -27,6 +41,8 @@ final class ExternalDisplayMonitor {
         guard let size = primary?.size, size.width > 0, size.height > 0 else { return 16.0 / 9.0 }
         return size.width / size.height
     }
+
+    // MARK: Scene based (iOS 17–26)
 
     func connect(_ scene: UIWindowScene) {
         let screen = scene.screen
@@ -43,6 +59,25 @@ final class ExternalDisplayMonitor {
     func disconnect(_ scene: UIWindowScene) {
         displays.removeAll { $0.id == ObjectIdentifier(scene) }
         updateIdleTimer()
+    }
+
+    // MARK: Scene accessory (iOS 27+)
+
+    func accessoryAvailabilityChanged(_ available: Bool) {
+        DisplayDiagnostics.log.notice("scene accessory available=\(available)")
+        accessoryAvailable = available
+        if !available { accessoryDisplay = nil }
+        updateIdleTimer()
+    }
+
+    func accessoryLayoutChanged(size: CGSize, scale: CGFloat) {
+        guard size.width > 0, size.height > 0 else { return }
+        DisplayDiagnostics.log.notice("scene accessory size=\(size.width)x\(size.height) scale=\(scale)")
+        accessoryDisplay = Display(
+            id: ObjectIdentifier(ExternalDisplayMonitor.self),
+            size: size,
+            pixelSize: CGSize(width: size.width * scale, height: size.height * scale)
+        )
     }
 
     /// Keep the phone awake while presenting – a locked phone turns the
