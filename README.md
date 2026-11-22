@@ -24,7 +24,7 @@ Na iPadzie z Stage Managerem w trybie rozszerzonego biurka użyj menu `…` → 
 open MultiScreen.xcodeproj
 ```
 
-W ustawieniach targetu wybierz swój zespół (Signing & Capabilities) i zmień `PRODUCT_BUNDLE_IDENTIFIER` (domyślnie `com.example.MultiScreen`).
+Projekt jest podpisywany automatycznie zespołem `XMZLXSN434` (Personal Team) z identyfikatorem `eu.misiek08.MultiScreen`. Aby użyć innego konta, zmień zespół w Signing & Capabilities.
 
 ## Architektura
 
