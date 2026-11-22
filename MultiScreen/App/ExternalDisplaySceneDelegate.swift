@@ -11,6 +11,7 @@ final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
         willConnectTo session: UISceneSession,
         options connectionOptions: UIScene.ConnectionOptions
     ) {
+        DisplayDiagnostics.describe("ExternalDisplaySceneDelegate willConnect", scene)
         guard let windowScene = scene as? UIWindowScene else { return }
 
         let root = PresentationRootView()
