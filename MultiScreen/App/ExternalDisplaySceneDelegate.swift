@@ -21,13 +21,11 @@ final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
         willConnectTo session: UISceneSession,
         options connectionOptions: UIScene.ConnectionOptions
     ) {
-        DisplayDiagnostics.describe("ExternalDisplaySceneDelegate willConnect", scene)
         guard let windowScene = scene as? UIWindowScene else { return }
         attach(to: windowScene)
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {
-        DisplayDiagnostics.describe("ExternalDisplaySceneDelegate didDisconnect", scene)
         if let windowScene = scene as? UIWindowScene {
             ExternalDisplayMonitor.shared.disconnect(windowScene)
         }
@@ -61,7 +59,6 @@ final class ExternalDisplaySceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard scene.session.role == .windowExternalDisplayNonInteractive,
               scene.delegate == nil,
               let windowScene = scene as? UIWindowScene else { return }
-        DisplayDiagnostics.describe("adopting external scene", scene)
         let delegate = ExternalDisplaySceneDelegate()
         adopted[ObjectIdentifier(scene)] = delegate
         scene.delegate = delegate

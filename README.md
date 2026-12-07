@@ -33,7 +33,6 @@ Projekt jest podpisywany automatycznie zespołem `XMZLXSN434` (Personal Team) z 
 | `Rendering/ExternalDisplayAccessory.swift` | iOS 27+: rejestruje `PresentationRootView` jako `ExternalNonInteractiveAccessory` (`.sceneAccessory`). |
 | `App/AppDelegate.swift` | iOS 17–26: kieruje sesję `windowExternalDisplayNonInteractive` do własnego delegata sceny. |
 | `App/ExternalDisplaySceneDelegate.swift` | iOS 17–26: tworzy okno na ekranie zewnętrznym z `PresentationRootView`. |
-| `App/DisplayDiagnostics.swift` | Logi scen i ekranów (`Logger`, subsystem `eu.misiek08.MultiScreen`, kategoria `display`). |
 | `Model/DisplayScene.swift` | Model: scena, element siatki, walidacja położenia. |
 | `Model/SceneStore.swift` | Wspólny stan (`@Observable`), zapis do `Application Support/MultiScreen/scenes.json`. |
 | `Model/ExternalDisplayMonitor.swift` | Stan podłączenia ekranu, proporcje i blokada usypiania telefonu. |

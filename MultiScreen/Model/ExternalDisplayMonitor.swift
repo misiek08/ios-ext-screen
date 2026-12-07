@@ -64,7 +64,6 @@ final class ExternalDisplayMonitor {
     // MARK: Scene accessory (iOS 27+)
 
     func accessoryAvailabilityChanged(_ available: Bool) {
-        DisplayDiagnostics.log.notice("scene accessory available=\(available)")
         accessoryAvailable = available
         if !available { accessoryDisplay = nil }
         updateIdleTimer()
@@ -72,7 +71,6 @@ final class ExternalDisplayMonitor {
 
     func accessoryLayoutChanged(size: CGSize, scale: CGFloat) {
         guard size.width > 0, size.height > 0 else { return }
-        DisplayDiagnostics.log.notice("scene accessory size=\(size.width)x\(size.height) scale=\(scale)")
         accessoryDisplay = Display(
             id: ObjectIdentifier(ExternalDisplayMonitor.self),
             size: size,
